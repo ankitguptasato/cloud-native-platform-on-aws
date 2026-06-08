@@ -1,16 +1,20 @@
-resource "aws_iam_role" "eks_cluster_role"{
-    name = "${var.project_name}-eks-cluster-role"
+data "aws_iam_policy_document" "eks_cluster_assume_role" {
+  statement {
+    effect = "Allow"
 
-    assume_role_policy = jsonencode({
-        Version = "2012-10-17"
-        statement =[{
-            Effect = "Allow"
-            Action = "sts:AssumeRole"
-            Principal = {
-                Service = "eks.amazonaws.com"
-            }
-        }]
-    })
+    principals {
+      type        = "Service"
+      identifiers = ["eks.amazonaws.com"]
+    }
+
+    actions = ["sts:AssumeRole"]
+  }
+}
+
+resource "aws_iam_role" "eks_cluster_role" {
+  name = "${var.project_name}-eks-cluster-role"
+
+  assume_role_policy = data.aws_iam_policy_document.eks_cluster_assume_role.json
 }
 
 resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
@@ -47,4 +51,3 @@ resource "aws_iam_role_policy_attachment" "ecr_read_only" {
   role       = aws_iam_role.eks_node_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
-

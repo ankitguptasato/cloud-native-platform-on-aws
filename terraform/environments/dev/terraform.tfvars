@@ -1,2 +1,2 @@
-aws_region = "ap-northeast-1"
+aws_region   = "ap-northeast-1"
 project_name = "cloud-native-platform"
